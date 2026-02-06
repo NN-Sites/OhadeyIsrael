@@ -3,128 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>OhadeyIsrael | צ'אט אוהדים אנונימי</title>
+    <title>OhadeyIsrael | ברוכים הבאים</title>
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg: #0d1117; --card: #161b22; --accent: #238636; --dev: #f1c40f; --king: #a333c8; }
-        body { background: var(--bg); color: white; font-family: 'Assistant', sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        :root { --bg: #0d1117; --card: #161b22; --accent: #3498db; --dev: #f1c40f; }
+        body { background: var(--bg); color: white; font-family: 'Assistant', sans-serif; margin: 0; height: 100vh; overflow: hidden; }
         
-        /* Header */
-        .header { background: var(--card); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .logo { font-weight: 800; font-size: 1.6rem; letter-spacing: -1px; }
-        .logo span { color: #3498db; }
-        .current-team { font-size: 0.85rem; background: #21262d; padding: 6px 15px; border-radius: 20px; border: 1px solid #3498db; color: #3498db; font-weight: bold; }
+        /* מסכי כניסה */
+        .setup-screen { position: fixed; inset: 0; background: var(--bg); z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; transition: 0.5s; }
+        .hidden { display: none !important; }
 
-        /* Chat */
-        #chatMessages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #0d1117; }
-        .msg { max-width: 85%; padding: 10px 15px; border-radius: 18px; position: relative; animation: slideUp 0.2s ease; }
-        @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .logo-big { font-size: 3.5rem; font-weight: 800; margin-bottom: 10px; }
+        .logo-big span { color: var(--accent); }
         
-        .msg.others { background: #21262d; align-self: flex-start; border-bottom-right-radius: 4px; }
-        .msg.mine { background: #238636; align-self: flex-end; border-bottom-left-radius: 4px; }
-
-        /* Ranks Styling */
-        .rank { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; display: block; letter-spacing: 0.5px; }
-        .rank-dev { color: var(--dev); text-shadow: 0 0 8px rgba(241,196,15,0.4); }
-        .rank-king { color: var(--king); text-shadow: 0 0 8px rgba(163,51,200,0.4); }
-        .rank-fan { color: #8b949e; }
+        .welcome-text { font-size: 1.5rem; margin-bottom: 30px; color: #8b949e; }
         
-        .user-name { font-weight: 700; font-size: 0.85rem; color: #fff; margin-bottom: 3px; display: block; }
+        .btn-main { background: var(--accent); color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-main:active { transform: scale(0.95); }
 
-        /* Input Area */
-        .input-area { background: var(--card); padding: 15px; display: flex; gap: 10px; border-top: 1px solid #30363d; }
-        input { flex: 1; background: #0d1117; border: 1px solid #30363d; border-radius: 25px; padding: 12px 20px; color: white; outline: none; }
-        input:focus { border-color: #3498db; }
-        button { background: #3498db; border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        button:active { transform: scale(0.9); }
+        /* בחירת קבוצה */
+        .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 400px; }
+        .btn-team { padding: 20px; border-radius: 15px; border: 2px solid #30363d; background: #21262d; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-team:hover { border-color: var(--accent); }
 
-        /* Selection Screen */
-        #selectionOverlay { position: fixed; inset: 0; background: #0d1117; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-        .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px; margin-top: 20px; }
-        .btn-team { padding: 20px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; font-size: 1rem; transition: 0.2s; color: white; }
-        .btn-team:active { transform: scale(0.95); }
+        /* ממשק צ'אט (מוסתר בהתחלה) */
+        .main-app { display: flex; flex-direction: column; height: 100vh; }
+        .header { background: #161b22; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; }
+        #chatMessages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .input-area { background: #161b22; padding: 15px; display: flex; gap: 10px; border-top: 1px solid #30363d; }
+        
+        /* הודעות */
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; position: relative; }
+        .msg.mine { align-self: flex-end; background: #238636; border-bottom-left-radius: 2px; }
+        .msg.others { align-self: flex-start; background: #21262d; border-bottom-right-radius: 2px; }
+        .rank { font-size: 0.7rem; font-weight: 800; display: block; margin-bottom: 3px; }
+        .rank-dev { color: var(--dev); }
     </style>
 </head>
 <body>
 
-    <div id="selectionOverlay">
-        <div class="logo" style="font-size: 2.5rem; margin-bottom: 10px;">Ohadey<span>Israel</span></div>
-        <p style="color: #8b949e; margin-bottom: 20px;">בחר קבוצה כדי להיכנס לצ'אט האנונימי</p>
+    <div id="step1" class="setup-screen">
+        <div class="logo-big">Ohadey<span>Israel</span></div>
+        <div class="welcome-text">שלום! מוכן להצטרף לקהילה?</div>
+        <button class="btn-main" onclick="goToStep(2)">בטח, בוא נתחיל</button>
+    </div>
+
+    <div id="step2" class="setup-screen hidden">
+        <h2>איזו קבוצה אתה אוהד?</h2>
         <div class="team-grid">
-            <button class="btn-team" style="background:#ccac00;" onclick="enterChat('מכבי תל אביב', '#ccac00')">מכבי ת"א</button>
-            <button class="btn-team" style="background:#008000;" onclick="enterChat('מכבי חיפה', '#008000')">מכבי חיפה</button>
-            <button class="btn-team" style="background:#e74c3c;" onclick="enterChat('הפועל תל אביב', '#e74c3c')">הפועל ת"א</button>
-            <button class="btn-team" style="background:#f1c40f; color: black;" onclick="enterChat('בית ירושלים', '#f1c40f')">בית"ר ירושלים</button>
-            <button class="btn-team" style="background:#c0392b;" onclick="enterChat('הפועל באר שבע', '#c0392b')">הפועל ב"ש</button>
-            <button class="btn-team" style="background:#34495e;" onclick="enterChat('אחר', '#34495e')">קבוצה אחרת</button>
+            <button class="btn-team" onclick="finishSetup('מכבי תל אביב', '#ccac00')">מכבי ת"א</button>
+            <button class="btn-team" onclick="finishSetup('מכבי חיפה', '#008000')">מכבי חיפה</button>
+            <button class="btn-team" onclick="finishSetup('בית ירושלים', '#f1c40f')">בית"ר ירושלים</button>
+            <button class="btn-team" onclick="finishSetup('הפועל תל אביב', '#e74c3c')">הפועל ת"א</button>
+            <button class="btn-team" onclick="finishSetup('הפועל באר שבע', '#c0392b')">הפועל ב"ש</button>
+            <button class="btn-team" onclick="finishSetup('אחר', '#34495e')">קבוצה אחרת</button>
         </div>
     </div>
 
-    <div class="header">
-        <div class="logo">Ohadey<span>Israel</span></div>
-        <div class="current-team" id="activeTeamDisplay">-</div>
-    </div>
-
-    <div id="chatMessages"></div>
-
-    <div class="input-area">
-        <input type="text" id="chatInput" placeholder="כתוב הודעה אנונימית...">
-        <button onclick="sendMessage()">✈</button>
+    <div id="app" class="main-app hidden">
+        <div class="header">
+            <div style="font-weight: 800; font-size: 1.2rem;">Ohadey<span>Israel</span></div>
+            <div id="teamNameTag" style="font-weight: bold; font-size: 0.9rem;"></div>
+        </div>
+        <div id="chatMessages"></div>
+        <div class="input-area">
+            <input type="text" id="chatInput" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:20px; padding:10px; color:white;" placeholder="שלח הודעה אנונימית...">
+            <button onclick="sendMessage()" style="background:var(--accent); border:none; color:white; width:40px; height:40px; border-radius:50%;">✈</button>
+        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        const firebaseConfig = { 
-            apiKey: "AIzaSyBOmLGDWzsSSBNJauKT1uQsjd0RJAmH1eY", 
-            authDomain: "ohadeyisrael-5c6a5.firebaseapp.com", 
-            projectId: "ohadeyisrael-5c6a5" 
-        };
+        const firebaseConfig = { apiKey: "AIzaSyBOmLGDWzsSSBNJauKT1uQsjd0RJAmH1eY", authDomain: "ohadeyisrael-5c6a5.firebaseapp.com", projectId: "ohadeyisrael-5c6a5" };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // ניהול משתמש
-        let user = JSON.parse(localStorage.getItem('ohadey_user')) || {
-            uid: "u_" + Math.random().toString(36).substr(2, 9),
-            name: "אוהד_" + Math.floor(Math.random() * 9000 + 1000),
-            rank: "fan",
-            team: ""
-        };
+        let user = JSON.parse(localStorage.getItem('ohadey_user')) || null;
 
-        // זיהוי מנהל (אתה) - הוסף ?admin=true לכתובת האתר
-        if (window.location.search.includes("admin=true")) {
-            user.rank = "dev";
-            user.name = "מפתח האתר ⚡";
+        // אם המשתמש כבר עשה setup, מעבירים אותו ישר לצ'אט
+        if (user && user.team) {
+            showChat();
         }
-        localStorage.setItem('ohadey_user', JSON.stringify(user));
 
-        window.enterChat = (teamName, color) => {
-            user.team = teamName;
-            document.getElementById('activeTeamDisplay').innerText = teamName;
-            document.getElementById('activeTeamDisplay').style.borderColor = color;
-            document.getElementById('activeTeamDisplay').style.color = color;
-            document.getElementById('selectionOverlay').style.display = 'none';
-            loadMessages();
+        window.goToStep = (step) => {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
         };
+
+        window.finishSetup = (team, color) => {
+            user = {
+                uid: "u_" + Math.random().toString(36).substr(2, 9),
+                name: "אוהד_" + Math.floor(Math.random() * 9000 + 1000),
+                team: team,
+                color: color,
+                rank: window.location.search.includes("admin=true") ? "dev" : "fan"
+            };
+            localStorage.setItem('ohadey_user', JSON.stringify(user));
+            showChat();
+        };
+
+        function showChat() {
+            document.querySelectorAll('.setup-screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById('app').classList.remove('hidden');
+            document.getElementById('teamNameTag').innerText = user.team;
+            document.getElementById('teamNameTag').style.color = user.color;
+            loadMessages();
+        }
 
         function loadMessages() {
-            const q = query(collection(db, "chats", user.team, "messages"), orderBy("createdAt", "asc"), limit(70));
+            const q = query(collection(db, "chats", user.team, "messages"), orderBy("createdAt", "asc"), limit(50));
             onSnapshot(q, (snap) => {
                 const container = document.getElementById('chatMessages');
                 container.innerHTML = "";
                 snap.forEach(doc => {
                     const data = doc.data();
                     const isMine = data.uid === user.uid;
-                    let rLabel = "אוהד", rClass = "rank-fan";
-                    
-                    if(data.rank === "dev") { rLabel = "⚡ מפתח האתר"; rClass = "rank-dev"; }
-                    if(data.rank === "king") { rLabel = "👑 מלך הליגה"; rClass = "rank-king"; }
-
                     container.innerHTML += `
                         <div class="msg ${isMine ? 'mine' : 'others'}">
-                            <span class="rank ${rClass}">${rLabel}</span>
-                            ${!isMine ? `<span class="user-name">${data.userName}</span>` : ''}
+                            <span class="rank ${data.rank === 'dev' ? 'rank-dev' : ''}">${data.rank === 'dev' ? '⚡ מפתח' : 'אוהד'}</span>
                             <div class="text">${data.text}</div>
                         </div>`;
                 });
@@ -136,16 +134,10 @@
             const input = document.getElementById('chatInput');
             if (!input.value.trim()) return;
             await addDoc(collection(db, "chats", user.team, "messages"), {
-                text: input.value,
-                userName: user.name,
-                uid: user.uid,
-                rank: user.rank,
-                createdAt: serverTimestamp()
+                text: input.value, uid: user.uid, rank: user.rank, createdAt: serverTimestamp()
             });
             input.value = "";
         };
-
-        document.getElementById('chatInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
     </script>
 </body>
 </html>
